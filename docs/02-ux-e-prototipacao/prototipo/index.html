@@ -281,13 +281,9 @@
                   <span>Dashboard</span>
                   <span class="hint" aria-hidden="true">Calendário &amp; KPIs</span>
                 </button>
-                <button type="button" data-nav="criteria" role="menuitemradio" aria-checked="false">
-                  <span>Critérios</span>
-                  <span class="hint" aria-hidden="true">Pesos &amp; Escalas</span>
-                </button>
                 <button type="button" data-nav="tasks" role="menuitemradio" aria-checked="false">
-                  <span>Lista de tarefas</span>
-                  <span class="hint" aria-hidden="true">Planilha</span>
+                  <span>Tarefas e Critérios</span>
+                  <span class="hint" aria-hidden="true">Planilha &amp; Pesos</span>
                 </button>
                 <button type="button" data-nav="guide" role="menuitemradio" aria-checked="false">
                   <span>Guia de uso</span>
@@ -316,8 +312,7 @@
           <!-- Atalhos rápidos visíveis em telas largas (desktop), ocultos no modo mobile compacto -->
           <ul class="desktop-quick-nav" aria-label="Atalhos das telas">
             <li><button type="button" class="nav-tab" data-nav="dashboard">Dashboard</button></li>
-            <li><button type="button" class="nav-tab" data-nav="criteria">Critérios</button></li>
-            <li><button type="button" class="nav-tab" data-nav="tasks">Lista de tarefas</button></li>
+            <li><button type="button" class="nav-tab" data-nav="tasks">Tarefas e Critérios</button></li>
             <li><button type="button" class="nav-tab" data-nav="guide">Guia de uso</button></li>
           </ul>
         </nav>
@@ -349,8 +344,8 @@
               <span class="guide-card__num" aria-hidden="true">01</span>
               <div class="guide-card__body">
                 <h2>Configure seus Critérios</h2>
-                <p>Substitua prioridades subjetivas por critérios objetivos (como <strong>Impacto</strong>, <strong>Urgência</strong> e <strong>Viabilidade</strong>), definindo escala (0–5, 0–10 ou personalizada) e peso multiplicador.</p>
-                <button type="button" class="btn btn--small btn--secondary" data-nav="criteria">Ir para Critérios</button>
+                <p>Substitua prioridades subjetivas por critérios objetivos (como <strong>Impacto</strong>, <strong>Urgência</strong> e <strong>Viabilidade</strong>), definindo escala (0–5, 0–10 ou personalizada) e peso multiplicador no topo da planilha.</p>
+                <button type="button" class="btn btn--small btn--secondary" data-nav="tasks">Abrir Tarefas e Critérios</button>
               </div>
             </li>
 
@@ -372,7 +367,7 @@
               <div class="guide-card__body">
                 <h2>Use o Dashboard &amp; Calendário</h2>
                 <p>Use as setas <strong>&lt;</strong> e <strong>&gt;</strong> no <strong>Calendário</strong> para navegar entre meses e ver prazos por cor P/A/S, e no <strong>Dashboard</strong> para alternar entre os painéis de indicadores.</p>
-                <button type="button" class="btn btn--small btn--secondary" data-nav="tasks">Abrir Lista de tarefas</button>
+                <button type="button" class="btn btn--small btn--secondary" data-nav="dashboard">Ver Dashboard</button>
               </div>
             </li>
 
@@ -400,8 +395,7 @@
               <p class="view-lead">Visão consolidada de prazos, status P/A/S e pontuação ponderada.</p>
             </div>
             <div class="view-header__actions">
-              <button type="button" class="btn btn--small btn--secondary" data-nav="criteria">Critérios</button>
-              <button type="button" class="btn btn--small btn--primary" data-nav="tasks">Lista de tarefas</button>
+              <button type="button" class="btn btn--small btn--primary" data-nav="tasks">Tarefas e Critérios</button>
             </div>
           </div>
 
@@ -467,51 +461,60 @@
         </section>
 
         <!-- =======================================================
-             TELA 6: CRITÉRIOS (3[Critérios])
-             ======================================================= -->
-        <section id="view-criteria" class="app-view" aria-labelledby="criteria-heading" hidden>
-          <div class="view-header">
-            <div>
-              <h1 id="criteria-heading" tabindex="-1">Critérios e Escalas</h1>
-              <p class="view-lead">Configure os pesos que definem automaticamente a pontuação das suas tarefas.</p>
-            </div>
-            <div class="view-header__actions">
-              <button type="button" class="btn btn--primary" id="btn-new-criterion">+ Novo Critério</button>
-            </div>
-          </div>
-
-          <div class="outer-frame-box">
-            <div class="outer-frame-box__bar">
-              <span class="frame-counter" id="criteria-count-label">0 critérios ativos</span>
-              <span class="formula-pill">Soma = &Sigma;(nota &times; peso)</span>
-            </div>
-
-            <ul class="criteria-list" id="criteria-list" role="list"></ul>
-
-            <details class="archived-criteria-box" id="archived-criteria-box" hidden>
-              <summary id="archived-criteria-summary">Critérios arquivados (histórico mantido)</summary>
-              <ul class="criteria-list criteria-list--archived" id="archived-criteria-list" role="list"></ul>
-            </details>
-          </div>
-        </section>
-
-        <!-- =======================================================
-             TELA 7: LISTA DE TAREFAS (4[Lista de tarefas])
+             TELA 6 (UNIFICADA): TAREFAS E CRITÉRIOS (3[Tarefas e Critérios])
              ======================================================= -->
         <section id="view-tasks" class="app-view" aria-labelledby="tasks-heading" hidden>
           <div class="view-header">
             <div>
-              <h1 id="tasks-heading" tabindex="-1">Lista de Tarefas</h1>
-              <p class="view-lead">Planilha inteligente com notas dinâmicas por critério e cálculo da Soma em tempo real.</p>
+              <h1 id="tasks-heading" tabindex="-1">Tarefas e Critérios</h1>
+              <p class="view-lead">Configure critérios ponderados e gerencie tarefas com cálculo da Soma em tempo real no mesmo local.</p>
             </div>
             <div class="view-header__actions">
               <button type="button" class="btn btn--small btn--secondary" data-action="export-csv">Exportar CSV</button>
               <button type="button" class="btn btn--small btn--secondary" data-action="export-json">JSON</button>
+              <button type="button" class="btn btn--small btn--secondary" id="btn-new-criterion">+ Novo Critério</button>
               <button type="button" class="btn btn--primary" id="btn-new-task">+ Nova Tarefa</button>
             </div>
           </div>
 
+          <!-- BLOCO SUPERIOR INTEGRADO: Critérios e Escalas (recolhível) -->
+          <div class="outer-frame-box criteria-deck">
+            <div class="outer-frame-box__bar criteria-deck__bar">
+              <div class="criteria-deck__title-group">
+                <h2 class="section-heading">
+                  <button
+                    type="button"
+                    id="btn-toggle-criteria"
+                    class="panel-toggle-btn"
+                    aria-expanded="true"
+                    aria-controls="criteria-panel-body"
+                  >
+                    <span class="panel-toggle-btn__arrow" aria-hidden="true">&#9662;</span>
+                    <span>Critérios e Escalas</span>
+                  </button>
+                </h2>
+                <span class="frame-counter" id="criteria-count-label">0 critérios ativos</span>
+              </div>
+              <span class="formula-pill">Soma = &Sigma;(nota &times; peso)</span>
+            </div>
+
+            <div id="criteria-panel-body" class="criteria-panel-body">
+              <ul class="criteria-list criteria-list--grid" id="criteria-list" role="list"></ul>
+
+              <details class="archived-criteria-box" id="archived-criteria-box" hidden>
+                <summary id="archived-criteria-summary">Critérios arquivados (histórico mantido)</summary>
+                <ul class="criteria-list criteria-list--archived" id="archived-criteria-list" role="list"></ul>
+              </details>
+            </div>
+          </div>
+
+          <!-- BLOCO PRINCIPAL INTEGRADO: Planilha Inteligente de Tarefas -->
           <div class="outer-frame-box">
+            <div class="outer-frame-box__bar">
+              <h2 class="section-heading">Planilha Inteligente</h2>
+              <span class="table-inline-hint">Clique em P/A/S ou altere qualquer nota para recalcular na hora</span>
+            </div>
+
             <search class="tasks-toolbar" aria-label="Filtrar e buscar tarefas">
               <form id="form-task-filters" class="tasks-filter-row" novalidate>
                 <div class="filter-search">

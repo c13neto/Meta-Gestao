@@ -16,8 +16,7 @@
   const VIEW_META = {
     guide: { label: 'Guia de uso', title: 'Guia de uso | Meta-Gestão' },
     dashboard: { label: 'Dashboard', title: 'Dashboard & Calendário | Meta-Gestão' },
-    criteria: { label: 'Critérios', title: 'Critérios e Escalas | Meta-Gestão' },
-    tasks: { label: 'Lista de tarefas', title: 'Lista de tarefas | Meta-Gestão' },
+    tasks: { label: 'Tarefas e Critérios', title: 'Tarefas e Critérios | Meta-Gestão' },
   };
 
   const AUTH_TITLES = {
@@ -127,7 +126,7 @@
           id: uid('task'),
           title: 'Definir critérios pessoais de priorização',
           category: 'Pessoal',
-          description: 'Ajustar escalas e pesos na tela Critérios conforme sua rotina.',
+          description: 'Ajustar escalas e pesos no painel de Critérios conforme sua rotina.',
           dueDate: offsetDaysISO(1),
           status: 'A',
           scores: { crit_impacto: 5, crit_urgencia: 4, crit_viabilidade: 9, crit_alinhamento: 5 },
@@ -293,7 +292,6 @@
   const appViews = {
     guide: document.getElementById('view-guide'),
     dashboard: document.getElementById('view-dashboard'),
-    criteria: document.getElementById('view-criteria'),
     tasks: document.getElementById('view-tasks'),
   };
 
@@ -313,6 +311,8 @@
   const dashSlideDots = document.getElementById('dash-slide-dots');
   const dashSlideBody = document.getElementById('dash-slide-body');
 
+  const btnToggleCriteria = document.getElementById('btn-toggle-criteria');
+  const criteriaPanelBody = document.getElementById('criteria-panel-body');
   const criteriaListEl = document.getElementById('criteria-list');
   const criteriaCountLabel = document.getElementById('criteria-count-label');
   const archivedCriteriaBox = document.getElementById('archived-criteria-box');
@@ -780,21 +780,22 @@
     const user = getCurrentUser();
     if (!user) return;
 
-    currentAppView = viewName;
+    const resolvedView = viewName === 'criteria' ? 'tasks' : viewName;
+    currentAppView = resolvedView;
     Object.entries(appViews).forEach(([key, el]) => {
-      el.hidden = key !== viewName;
+      el.hidden = key !== resolvedView;
     });
 
-    const meta = VIEW_META[viewName] || VIEW_META.dashboard;
+    const meta = VIEW_META[resolvedView] || VIEW_META.dashboard;
     selectorLabel.textContent = meta.label;
     document.title = meta.title;
 
     // Atualiza estado visual e ARIA no Seletor e nas abas desktop
     selectorMenu.querySelectorAll('[data-nav]').forEach((btn) => {
-      btn.setAttribute('aria-checked', String(btn.dataset.nav === viewName));
+      btn.setAttribute('aria-checked', String(btn.dataset.nav === resolvedView));
     });
     document.querySelectorAll('.nav-tab').forEach((btn) => {
-      if (btn.dataset.nav === viewName) {
+      if (btn.dataset.nav === resolvedView) {
         btn.setAttribute('aria-current', 'page');
       } else {
         btn.removeAttribute('aria-current');
@@ -804,7 +805,7 @@
     renderCurrentView();
 
     if (moveFocus) {
-      const heading = appViews[viewName]?.querySelector('h1');
+      const heading = appViews[resolvedView]?.querySelector('h1');
       heading?.focus();
     }
   }
@@ -813,12 +814,18 @@
     if (currentAppView === 'dashboard') {
       renderCalendar();
       renderDashboardSlide();
-    } else if (currentAppView === 'criteria') {
-      renderCriteriaView();
     } else if (currentAppView === 'tasks') {
+      renderCriteriaView();
       renderTasksView();
     }
   }
+
+  // Botão recolher/expandir painel de Critérios dentro de Tarefas e Critérios
+  btnToggleCriteria.addEventListener('click', () => {
+    const expanded = btnToggleCriteria.getAttribute('aria-expanded') === 'true';
+    btnToggleCriteria.setAttribute('aria-expanded', String(!expanded));
+    criteriaPanelBody.hidden = expanded;
+  });
 
   // Botão "Ir para o Dashboard ->" do Guia de Uso (0 -.-> 2)
   document.getElementById('btn-finish-guide').addEventListener('click', () => {
@@ -1410,9 +1417,9 @@
         const titleRow = document.createElement('div');
         titleRow.className = 'criterion-card__title-row';
 
-        const h2 = document.createElement('h2');
-        h2.textContent = crit.name;
-        titleRow.append(h2);
+        const h3 = document.createElement('h3');
+        h3.textContent = crit.name;
+        titleRow.append(h3);
 
         if (!crit.active) {
           const pausedBadge = document.createElement('span');
@@ -1425,6 +1432,11 @@
         desc.className = 'criterion-card__desc';
         desc.textContent = crit.description || 'Sem descrição adicional.';
 
+        main.append(titleRow, desc);
+
+        const foot = document.createElement('div');
+        foot.className = 'criterion-card__foot';
+
         const badges = document.createElement('div');
         badges.className = 'criterion-badges';
         badges.innerHTML = `
@@ -1432,8 +1444,6 @@
           <span class="meta-chip meta-chip--weight">Peso &times;${formatNumber(crit.weight)}</span>
           <span class="meta-chip meta-chip--max">Teto ${formatNumber(crit.max * crit.weight)} pts</span>
         `;
-
-        main.append(titleRow, desc, badges);
 
         const actions = document.createElement('div');
         actions.className = 'criterion-card__actions';
@@ -1446,8 +1456,8 @@
         toggleBtn.addEventListener('click', () => {
           crit.active = !crit.active;
           persist();
-          renderCriteriaView();
-          showToast(`Critério "${crit.name}" ${crit.active ? 'ativado' : 'pausado'}.`, 'info');
+          renderCurrentView();
+          showToast(`Critério "${crit.name}" ${crit.active ? 'ativado' : 'pausado'} — planilha recalculada.`, 'info');
         });
 
         const editBtn = document.createElement('button');
@@ -1465,7 +1475,8 @@
         delBtn.addEventListener('click', () => openDeleteCriterionDialog(crit));
 
         actions.append(toggleBtn, editBtn, delBtn);
-        li.append(main, actions);
+        foot.append(badges, actions);
+        li.append(main, foot);
         criteriaListEl.append(li);
       });
     }
@@ -1483,11 +1494,14 @@
       main.className = 'criterion-card__main';
       main.innerHTML = `
         <div class="criterion-card__title-row">
-          <h2>${escapeHTML(crit.name)}</h2>
+          <h3>${escapeHTML(crit.name)}</h3>
           <span class="cat-tag">Arquivado</span>
         </div>
         <p class="criterion-card__desc">Escala ${crit.min}–${crit.max} · Peso &times;${formatNumber(crit.weight)}</p>
       `;
+
+      const foot = document.createElement('div');
+      foot.className = 'criterion-card__foot';
 
       const actions = document.createElement('div');
       actions.className = 'criterion-card__actions';
@@ -1501,7 +1515,7 @@
         crit.archived = false;
         crit.active = true;
         persist();
-        renderCriteriaView();
+        renderCurrentView();
         showToast(`Critério "${crit.name}" restaurado à planilha ativa.`, 'success');
       });
 
@@ -1512,12 +1526,13 @@
       purgeBtn.setAttribute('aria-label', `Apagar definitivamente o critério ${crit.name}`);
       purgeBtn.addEventListener('click', () => {
         purgeCriterion(crit.id);
-        renderCriteriaView();
+        renderCurrentView();
         showToast(`Critério "${crit.name}" removido definitivamente.`, 'info');
       });
 
       actions.append(restoreBtn, purgeBtn);
-      li.append(main, actions);
+      foot.append(actions);
+      li.append(main, foot);
       archivedCriteriaList.append(li);
     });
   }
@@ -2166,7 +2181,7 @@
     if (activeCriteria.length === 0) {
       const p = document.createElement('p');
       p.className = 'empty-inline';
-      p.textContent = 'Nenhum critério ativo no momento. Você pode criar critérios na tela Critérios.';
+      p.textContent = 'Nenhum critério ativo no momento. Clique em "+ Novo Critério" no painel de Critérios e Escalas.';
       taskCriteriaInputs.append(p);
     } else {
       activeCriteria.forEach((crit) => {
