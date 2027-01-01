@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Meta-Gestão</title>
+  <meta name="description" content="Protótipo funcional UX do Meta-Gestão: gestão de tarefas com critérios ponderados, cálculo automático de notas, calendário e dashboard.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230CB3D8' stroke='%231F1F1F' stroke-width='2.5'/%3E%3Crect x='6' y='6' width='8' height='8' rx='1.5' fill='%230CD897' stroke='%231F1F1F' stroke-width='2'/%3E%3Crect x='18' y='6' width='8' height='8' rx='1.5' fill='%23F1F1F1' stroke='%231F1F1F' stroke-width='2'/%3E%3Crect x='6' y='18' width='8' height='8' rx='1.5' fill='%23F1F1F1' stroke='%231F1F1F' stroke-width='2'/%3E%3Cpath d='M18 22h8M22 18v8' stroke='%231F1F1F' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Aclonica&family=Aldrich&family=Belgrano&family=Google+Sans+Code:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#auth-main" id="skip-link" class="skip-link visually-hidden">Pular para o conteúdo principal</a>
+
+  <!-- Barra discreta de controle do protótipo UX (permite alternar entre visualização Desktop responsiva e moldura Mobile do wireframe) -->
+  <aside class="proto-toolbar" aria-label="Controles do protótipo UX">
+    <div class="proto-toolbar__inner">
+      <span class="proto-badge">PROTÓTIPO UX · FASE 2</span>
+      <div class="proto-toolbar__controls" role="group" aria-label="Modo de visualização">
+        <button type="button" class="proto-chip" data-viewport-mode="responsive" aria-pressed="true">Responsivo</button>
+        <button type="button" class="proto-chip" data-viewport-mode="mobile" aria-pressed="false">Mobile (Wireframe)</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="app-stage" id="app-stage" data-viewport="responsive">
+    <!-- =========================================================
+         TELAS DE AUTENTICAÇÃO (Fluxo: Login <-> Recuperação / Cadastro)
+         ========================================================= -->
+    <div id="auth-shell" class="auth-shell">
+      <main id="auth-main" class="auth-card" tabindex="-1" aria-live="off">
+        <!-- Banner fixo no topo: "Avisos/mensagem de erros" do wireframe -->
+        <div id="auth-notice" class="notice-banner" role="status" aria-live="polite" data-tone="info">
+          <span class="notice-banner__tag">AVISO</span>
+          <span class="notice-banner__text" id="auth-notice-text">Sessão local ativa. Demo: login <strong>admin</strong> · senha <strong>1234</strong></span>
+        </div>
+
+        <!-- TELA 1: LOGIN -->
+        <section id="view-login" class="auth-view" aria-labelledby="login-heading">
+          <div class="auth-view__header">
+            <h1 id="login-heading" tabindex="-1">Entrar no Meta-Gestão</h1>
+            <p class="auth-subtitle">Acesse sua planilha inteligente e critérios ponderados.</p>
+          </div>
+
+          <form id="form-login" class="auth-form" novalidate aria-labelledby="login-heading">
+            <div class="field">
+              <label for="login-username">Login <span class="req-mark" aria-hidden="true">*</span></label>
+              <input
+                type="text"
+                id="login-username"
+                name="username"
+                autocomplete="username"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                enterkeyhint="next"
+                required
+                placeholder="Seu login de acesso"
+                aria-describedby="login-username-err"
+              >
+              <span class="field-error" id="login-username-err" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="login-password">Senha <span class="req-mark" aria-hidden="true">*</span></label>
+              <div class="input-with-action">
+                <input
+                  type="password"
+                  id="login-password"
+                  name="password"
+                  autocomplete="current-password"
+                  enterkeyhint="done"
+                  required
+                  placeholder="Sua senha"
+                  aria-describedby="login-password-err"
+                >
+                <button type="button" class="icon-toggle-btn" data-toggle-password="login-password" aria-pressed="false" aria-label="Mostrar senha">
+                  <svg class="icon-eye" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="icon-eye-off" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+                </button>
+              </div>
+              <span class="field-error" id="login-password-err" aria-live="polite"></span>
+              <div class="field-end-link">
+                <button type="button" class="text-link" data-auth-nav="recovery">Esqueci senha/login</button>
+              </div>
+            </div>
+
+            <div class="auth-actions">
+              <button type="submit" class="btn btn--primary btn--full">Entrar</button>
+              <button type="button" class="btn btn--secondary btn--full" data-auth-nav="register">Cadastro</button>
+            </div>
+          </form>
+
+          <div class="demo-shortcut">
+            <button type="button" class="btn-ghost-code" id="btn-fill-demo">Preencher demo (admin / 1234)</button>
+          </div>
+        </section>
+
+        <!-- TELA 2: RECUPERAÇÃO (Login | Senha + Código de recuperação) -->
+        <section id="view-recovery" class="auth-view" aria-labelledby="recovery-heading" hidden>
+          <div class="auth-view__header">
+            <h1 id="recovery-heading" tabindex="-1">Recuperação de Acesso</h1>
+            <p class="auth-subtitle">Use seu código pessoal cadastrado para recuperar o login ou redefinir a senha.</p>
+          </div>
+
+          <form id="form-recovery" class="auth-form" novalidate aria-labelledby="recovery-heading">
+            <fieldset class="segmented-fieldset">
+              <legend class="visually-hidden">Escolha o que deseja recuperar</legend>
+              <div class="segmented-control">
+                <input type="radio" id="rec-mode-login" name="recoveryMode" value="login" checked>
+                <label for="rec-mode-login">Login</label>
+                <span class="segmented-divider" aria-hidden="true">|</span>
+                <input type="radio" id="rec-mode-password" name="recoveryMode" value="password">
+                <label for="rec-mode-password">Senha</label>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <label for="recovery-code">Código de recuperação <span class="req-mark" aria-hidden="true">*</span></label>
+              <input
+                type="text"
+                id="recovery-code"
+                name="recoveryCode"
+                autocomplete="one-time-code"
+                autocorrect="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                enterkeyhint="next"
+                required
+                placeholder="Ex.: META-2026"
+                aria-describedby="recovery-code-hint recovery-code-err"
+              >
+              <span class="field-hint" id="recovery-code-hint">Código demo: META-2026</span>
+              <span class="field-error" id="recovery-code-err" aria-live="polite"></span>
+            </div>
+
+            <div class="field" id="recovery-new-password-group" hidden>
+              <label for="recovery-new-password">Nova senha <span class="req-mark" aria-hidden="true">*</span></label>
+              <div class="input-with-action">
+                <input
+                  type="password"
+                  id="recovery-new-password"
+                  name="newPassword"
+                  autocomplete="new-password"
+                  minlength="4"
+                  enterkeyhint="done"
+                  placeholder="Mínimo 4 caracteres"
+                  aria-describedby="recovery-new-password-err"
+                >
+                <button type="button" class="icon-toggle-btn" data-toggle-password="recovery-new-password" aria-pressed="false" aria-label="Mostrar nova senha">
+                  <svg class="icon-eye" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="icon-eye-off" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+                </button>
+              </div>
+              <span class="field-error" id="recovery-new-password-err" aria-live="polite"></span>
+            </div>
+
+            <div class="auth-actions">
+              <button type="submit" class="btn btn--primary btn--full">Recuperar</button>
+              <button type="button" class="btn btn--secondary btn--full" data-auth-nav="login">Voltar ao Login</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- TELA 3: CADASTRO (Login + Senha + Código de recuperação) -->
+        <section id="view-register" class="auth-view" aria-labelledby="register-heading" hidden>
+          <div class="auth-view__header">
+            <h1 id="register-heading" tabindex="-1">Criar Conta Local</h1>
+            <p class="auth-subtitle">No primeiro login você será guiado pelo Guia de Uso.</p>
+          </div>
+
+          <form id="form-register" class="auth-form" novalidate aria-labelledby="register-heading">
+            <div class="field">
+              <label for="reg-username">Login <span class="req-mark" aria-hidden="true">*</span></label>
+              <input
+                type="text"
+                id="reg-username"
+                name="username"
+                autocomplete="username"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                minlength="3"
+                enterkeyhint="next"
+                required
+                placeholder="Ex.: ana.silva"
+                aria-describedby="reg-username-err"
+              >
+              <span class="field-error" id="reg-username-err" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="reg-password">Senha <span class="req-mark" aria-hidden="true">*</span></label>
+              <div class="input-with-action">
+                <input
+                  type="password"
+                  id="reg-password"
+                  name="password"
+                  autocomplete="new-password"
+                  minlength="4"
+                  enterkeyhint="next"
+                  required
+                  placeholder="Mínimo 4 caracteres"
+                  aria-describedby="reg-password-err"
+                >
+                <button type="button" class="icon-toggle-btn" data-toggle-password="reg-password" aria-pressed="false" aria-label="Mostrar senha">
+                  <svg class="icon-eye" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="icon-eye-off" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+                </button>
+              </div>
+              <span class="field-error" id="reg-password-err" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="reg-code">Código de recuperação <span class="req-mark" aria-hidden="true">*</span></label>
+              <div class="input-with-action">
+                <input
+                  type="text"
+                  id="reg-code"
+                  name="recoveryCode"
+                  autocomplete="one-time-code"
+                  autocorrect="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  minlength="4"
+                  enterkeyhint="done"
+                  required
+                  placeholder="Ex.: MEU-2026"
+                  aria-describedby="reg-code-hint reg-code-err"
+                >
+                <button type="button" class="btn-inline-gen" id="btn-gen-code">Gerar</button>
+              </div>
+              <span class="field-hint" id="reg-code-hint">Guarde este código: ele recupera sua conta localmente.</span>
+              <span class="field-error" id="reg-code-err" aria-live="polite"></span>
+            </div>
+
+            <div class="auth-actions">
+              <button type="submit" class="btn btn--primary btn--full">Cadastrar</button>
+              <button type="button" class="btn btn--secondary btn--full" data-auth-nav="login">Voltar ao Login</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Rodapé Logo fiel ao wireframe -->
+        <footer class="brand-footer" aria-label="Identidade visual Meta-Gestão">
+          <span class="brand-footer__powered">Powered by Cambatu</span>
+          <span class="brand-footer__name">
+            <svg class="brand-mark" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>
+            Meta-Gestão
+          </span>
+        </footer>
+      </main>
+    </div>
+
+    <!-- =========================================================
+         APLICAÇÃO LOGADA (Telas 4, 5, 6, 7 com "Seletor" no topo)
+         ========================================================= -->
+    <div id="app-shell" class="app-shell" hidden>
+      <header class="app-header">
+        <nav class="selector-nav" aria-label="Navegação principal">
+          <!-- Componente icônico do wireframe: "Seletor" (ex.: "Dashboard >") -->
+          <div class="selector-wrap">
+            <button
+              id="selector-trigger"
+              type="button"
+              class="selector-pill"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              commandfor="selector-menu"
+              command="toggle-popover"
+            >
+              <span class="selector-pill__label" id="selector-label">Dashboard</span>
+              <span class="selector-pill__chevron" aria-hidden="true">&gt;</span>
+            </button>
+
+            <div id="selector-menu" class="selector-popover" popover="auto">
+              <div focusgroup="menu nomemory" aria-labelledby="selector-trigger" class="selector-menu-list">
+                <button type="button" data-nav="dashboard" role="menuitemradio" aria-checked="true">
+                  <span>Dashboard</span>
+                  <span class="hint" aria-hidden="true">Calendário &amp; KPIs</span>
+                </button>
+                <button type="button" data-nav="tasks" role="menuitemradio" aria-checked="false">
+                  <span>Tarefas e Critérios</span>
+                  <span class="hint" aria-hidden="true">Planilha &amp; Pesos</span>
+                </button>
+                <button type="button" data-nav="guide" role="menuitemradio" aria-checked="false">
+                  <span>Guia de uso</span>
+                  <span class="hint" aria-hidden="true">Tutorial</span>
+                </button>
+                <hr aria-hidden="true">
+                <button type="button" data-action="export-csv">
+                  <span>Exportar CSV</span>
+                  <span class="hint" aria-hidden="true">.csv</span>
+                </button>
+                <button type="button" data-action="export-json">
+                  <span>Exportar JSON</span>
+                  <span class="hint" aria-hidden="true">.json</span>
+                </button>
+                <button type="button" data-action="open-reset">
+                  <span>Resetar dados demo</span>
+                </button>
+                <hr aria-hidden="true">
+                <button type="button" data-action="logout" class="menu-item-danger">
+                  <span>Sair da conta</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Atalhos rápidos visíveis em telas largas (desktop), ocultos no modo mobile compacto -->
+          <ul class="desktop-quick-nav" aria-label="Atalhos das telas">
+            <li><button type="button" class="nav-tab" data-nav="dashboard">Dashboard</button></li>
+            <li><button type="button" class="nav-tab" data-nav="tasks">Tarefas e Critérios</button></li>
+            <li><button type="button" class="nav-tab" data-nav="guide">Guia de uso</button></li>
+          </ul>
+        </nav>
+
+        <div class="header-meta">
+          <span class="user-pill" id="header-user-pill" aria-label="Usuário autenticado"></span>
+          <button type="button" class="btn btn--small btn--secondary" data-action="logout">Sair</button>
+        </div>
+      </header>
+
+      <main id="main-focus" class="app-main" tabindex="-1">
+        <!-- =======================================================
+             TELA 4: GUIA DE USO (0[Guia de uso])
+             ======================================================= -->
+        <section id="view-guide" class="app-view" aria-labelledby="guide-heading" hidden>
+          <div class="view-header">
+            <div>
+              <h1 id="guide-heading" tabindex="-1">Guia de Uso</h1>
+              <p class="view-lead">Domine o Meta-Gestão em 4 passos rápidos para priorizar com objetividade.</p>
+            </div>
+            <div id="first-login-banner" class="notice-banner notice-banner--compact" data-tone="warning" hidden>
+              <span class="notice-banner__tag">PRIMEIRO LOGIN</span>
+              <span class="notice-banner__text">Bem-vindo! Revise o fluxo abaixo e avance para o Dashboard.</span>
+            </div>
+          </div>
+
+          <ol class="guide-grid">
+            <li class="guide-card">
+              <span class="guide-card__num" aria-hidden="true">01</span>
+              <div class="guide-card__body">
+                <h2>Configure seus Critérios</h2>
+                <p>Substitua prioridades subjetivas por critérios objetivos (como <strong>Impacto</strong>, <strong>Urgência</strong> e <strong>Viabilidade</strong>), definindo escala (0–5, 0–10 ou personalizada) e peso multiplicador no topo da planilha.</p>
+                <button type="button" class="btn btn--small btn--secondary" data-nav="tasks">Abrir Tarefas e Critérios</button>
+              </div>
+            </li>
+
+            <li class="guide-card">
+              <span class="guide-card__num" aria-hidden="true">02</span>
+              <div class="guide-card__body">
+                <h2>Avalie na Planilha Inteligente</h2>
+                <p>Cada tarefa recebe notas nos critérios ativos. O sistema calcula a <strong>Soma</strong> em tempo real (<code>&Sigma; nota &times; peso</code>) e destaca o que gera maior retorno.</p>
+                <div class="pas-legend" aria-label="Legenda de status P, A e S">
+                  <span class="pas-pill pas-pill--p">P · Pendente</span>
+                  <span class="pas-pill pas-pill--a">A · Andamento</span>
+                  <span class="pas-pill pas-pill--s">S · Sucesso</span>
+                </div>
+              </div>
+            </li>
+
+            <li class="guide-card">
+              <span class="guide-card__num" aria-hidden="true">03</span>
+              <div class="guide-card__body">
+                <h2>Use o Dashboard &amp; Calendário</h2>
+                <p>Use as setas <strong>&lt;</strong> e <strong>&gt;</strong> no <strong>Calendário</strong> para navegar entre meses e ver prazos por cor P/A/S, e no <strong>Dashboard</strong> para alternar entre os painéis de indicadores.</p>
+                <button type="button" class="btn btn--small btn--secondary" data-nav="dashboard">Ver Dashboard</button>
+              </div>
+            </li>
+
+            <li class="guide-card">
+              <span class="guide-card__num" aria-hidden="true">04</span>
+              <div class="guide-card__body">
+                <h2>Sessão Local &amp; Exportação</h2>
+                <p>Todos os seus dados ficam salvos automaticamente neste navegador (<code>localStorage</code>). Quando quiser, abra o <strong>Seletor</strong> ou a Lista de Tarefas para exportar em <strong>CSV</strong> ou <strong>JSON</strong>.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="guide-cta-bar">
+            <button type="button" class="btn btn--primary" id="btn-finish-guide">Ir para o Dashboard &rarr;</button>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             TELA 5: DASHBOARD - CALENDÁRIO (2[Dashboard - Calendário])
+             ======================================================= -->
+        <section id="view-dashboard" class="app-view" aria-labelledby="dashboard-heading" hidden>
+          <div class="view-header">
+            <div>
+              <h1 id="dashboard-heading" tabindex="-1">Dashboard &amp; Calendário</h1>
+              <p class="view-lead">Visão consolidada de prazos, status P/A/S e pontuação ponderada.</p>
+            </div>
+            <div class="view-header__actions">
+              <button type="button" class="btn btn--small btn--primary" data-nav="tasks">Tarefas e Critérios</button>
+            </div>
+          </div>
+
+          <div class="dashboard-layout">
+            <!-- BLOCO SUPERIOR DO WIREFRAME: < [ Calendário ] > -->
+            <section class="carousel-module" aria-labelledby="calendar-card-title">
+              <button type="button" class="side-arrow-btn" id="cal-prev-month" aria-label="Mês anterior">
+                <span aria-hidden="true">&lt;</span>
+              </button>
+
+              <div class="module-card calendar-card">
+                <div class="module-card__head">
+                  <div>
+                    <h2 id="calendar-card-title">Calendário</h2>
+                    <p class="calendar-month-label" id="cal-month-label"></p>
+                  </div>
+                  <button type="button" class="btn btn--tiny btn--secondary" id="cal-today-btn">Hoje</button>
+                </div>
+
+                <div class="calendar-weekdays" aria-hidden="true">
+                  <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+                </div>
+                <div class="calendar-grid" id="cal-grid" role="grid" aria-label="Dias do mês"></div>
+
+                <!-- Painel do dia selecionado -->
+                <div class="calendar-day-detail" id="cal-day-detail" aria-live="polite">
+                  <div class="calendar-day-detail__head">
+                    <h3 id="cal-selected-date-label">Tarefas do dia</h3>
+                    <button type="button" class="btn btn--tiny btn--primary" id="btn-add-task-day">+ Tarefa</button>
+                  </div>
+                  <ul class="day-task-list" id="cal-day-tasks"></ul>
+                </div>
+              </div>
+
+              <button type="button" class="side-arrow-btn" id="cal-next-month" aria-label="Próximo mês">
+                <span aria-hidden="true">&gt;</span>
+              </button>
+            </section>
+
+            <!-- BLOCO INFERIOR DO WIREFRAME: < [ Dashboard ] > -->
+            <section class="carousel-module" aria-labelledby="dash-card-title">
+              <button type="button" class="side-arrow-btn" id="dash-prev-slide" aria-label="Painel anterior do dashboard">
+                <span aria-hidden="true">&lt;</span>
+              </button>
+
+              <div class="module-card dash-card">
+                <div class="module-card__head">
+                  <div>
+                    <h2 id="dash-card-title">Dashboard</h2>
+                    <p class="dash-slide-subtitle" id="dash-slide-subtitle">Resumo P/A/S &amp; Pontuação</p>
+                  </div>
+                  <div class="slide-dots" id="dash-slide-dots" role="tablist" aria-label="Painéis do dashboard"></div>
+                </div>
+
+                <div class="dash-slide-body" id="dash-slide-body" aria-live="polite"></div>
+              </div>
+
+              <button type="button" class="side-arrow-btn" id="dash-next-slide" aria-label="Próximo painel do dashboard">
+                <span aria-hidden="true">&gt;</span>
+              </button>
+            </section>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             TELA 6 (UNIFICADA): TAREFAS E CRITÉRIOS (3[Tarefas e Critérios])
+             ======================================================= -->
+        <section id="view-tasks" class="app-view" aria-labelledby="tasks-heading" hidden>
+          <div class="view-header">
+            <div>
+              <h1 id="tasks-heading" tabindex="-1">Tarefas e Critérios</h1>
+              <p class="view-lead">Configure critérios ponderados e gerencie tarefas com cálculo da Soma em tempo real no mesmo local.</p>
+            </div>
+            <div class="view-header__actions">
+              <button type="button" class="btn btn--small btn--secondary" data-action="export-csv">Exportar CSV</button>
+              <button type="button" class="btn btn--small btn--secondary" data-action="export-json">JSON</button>
+              <button type="button" class="btn btn--small btn--secondary" id="btn-new-criterion">+ Novo Critério</button>
+              <button type="button" class="btn btn--primary" id="btn-new-task">+ Nova Tarefa</button>
+            </div>
+          </div>
+
+          <!-- BLOCO SUPERIOR INTEGRADO: Critérios e Escalas (recolhível) -->
+          <div class="outer-frame-box criteria-deck">
+            <div class="outer-frame-box__bar criteria-deck__bar">
+              <div class="criteria-deck__title-group">
+                <h2 class="section-heading">
+                  <button
+                    type="button"
+                    id="btn-toggle-criteria"
+                    class="panel-toggle-btn"
+                    aria-expanded="true"
+                    aria-controls="criteria-panel-body"
+                  >
+                    <span class="panel-toggle-btn__arrow" aria-hidden="true">&#9662;</span>
+                    <span>Critérios e Escalas</span>
+                  </button>
+                </h2>
+                <span class="frame-counter" id="criteria-count-label">0 critérios ativos</span>
+              </div>
+              <span class="formula-pill">Soma = &Sigma;(nota &times; peso)</span>
+            </div>
+
+            <div id="criteria-panel-body" class="criteria-panel-body">
+              <ul class="criteria-list criteria-list--grid" id="criteria-list" role="list"></ul>
+
+              <details class="archived-criteria-box" id="archived-criteria-box" hidden>
+                <summary id="archived-criteria-summary">Critérios arquivados (histórico mantido)</summary>
+                <ul class="criteria-list criteria-list--archived" id="archived-criteria-list" role="list"></ul>
+              </details>
+            </div>
+          </div>
+
+          <!-- BLOCO PRINCIPAL INTEGRADO: Planilha Inteligente de Tarefas -->
+          <div class="outer-frame-box">
+            <div class="outer-frame-box__bar">
+              <h2 class="section-heading">Planilha Inteligente</h2>
+              <span class="table-inline-hint">Clique em P/A/S ou altere qualquer nota para recalcular na hora</span>
+            </div>
+
+            <search class="tasks-toolbar" aria-label="Filtrar e buscar tarefas">
+              <form id="form-task-filters" class="tasks-filter-row" novalidate>
+                <div class="filter-search">
+                  <label for="filter-query" class="visually-hidden">Buscar tarefas</label>
+                  <input type="search" id="filter-query" name="q" placeholder="Buscar tarefa ou categoria..." autocomplete="off">
+                </div>
+
+                <div class="filter-status-group" role="group" aria-label="Filtrar por status">
+                  <button type="button" class="filter-pill" data-status-filter="ALL" aria-pressed="true">Todos</button>
+                  <button type="button" class="filter-pill filter-pill--p" data-status-filter="P" aria-pressed="false">P</button>
+                  <button type="button" class="filter-pill filter-pill--a" data-status-filter="A" aria-pressed="false">A</button>
+                  <button type="button" class="filter-pill filter-pill--s" data-status-filter="S" aria-pressed="false">S</button>
+                </div>
+
+                <div class="filter-category">
+                  <label for="filter-category-select" class="visually-hidden">Filtrar por categoria</label>
+                  <select id="filter-category-select" name="category">
+                    <option value="ALL">Todas as categorias</option>
+                  </select>
+                </div>
+              </form>
+            </search>
+
+            <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="tasks-table-caption">
+              <table id="tasks-table" class="smart-table">
+                <caption id="tasks-table-caption" class="visually-hidden">Planilha inteligente de tarefas com critérios ponderados e soma automática</caption>
+                <thead id="tasks-thead"></thead>
+                <tbody id="tasks-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="table-summary-bar" id="tasks-summary-bar"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Rodapé Logo fiel ao wireframe em todas as telas -->
+      <footer class="brand-footer" aria-label="Identidade visual Meta-Gestão">
+        <span class="brand-footer__powered">Powered by Cambatu</span>
+        <span class="brand-footer__name">
+          <svg class="brand-mark" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>
+          Meta-Gestão
+        </span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAIS NATIVOS (<dialog>)
+       ========================================================= -->
+
+  <!-- Modal: Criar / Editar Critério -->
+  <dialog id="dialog-criterion" class="app-dialog" aria-labelledby="dialog-criterion-title" closedby="any">
+    <div class="dialog-header">
+      <h1 id="dialog-criterion-title">Novo Critério</h1>
+      <button type="button" class="dialog-close-btn" data-dialog-close aria-label="Fechar janela">&times;</button>
+    </div>
+
+    <form id="form-criterion" class="dialog-form" novalidate>
+      <input type="hidden" id="crit-id" name="id">
+
+      <div class="field">
+        <label for="crit-name">Nome do critério <span class="req-mark" aria-hidden="true">*</span></label>
+        <input type="text" id="crit-name" name="name" autocomplete="off" required maxlength="36" placeholder="Ex.: Impacto, Urgência, Custo" autofocus>
+      </div>
+
+      <div class="field">
+        <label for="crit-desc">Descrição curta</label>
+        <input type="text" id="crit-desc" name="description" autocomplete="off" maxlength="100" placeholder="O que este critério avalia?">
+      </div>
+
+      <fieldset class="radio-group-fieldset">
+        <legend>Escala de pontuação</legend>
+        <div class="radio-row">
+          <label class="radio-card"><input type="radio" name="scalePreset" value="0-5" checked> <span>0 a 5</span></label>
+          <label class="radio-card"><input type="radio" name="scalePreset" value="0-10"> <span>0 a 10</span></label>
+          <label class="radio-card"><input type="radio" name="scalePreset" value="custom"> <span>Personalizada</span></label>
+        </div>
+      </fieldset>
+
+      <div class="field-row-2" id="crit-custom-scale" hidden>
+        <div class="field">
+          <label for="crit-min">Mínimo</label>
+          <input type="number" id="crit-min" name="min" value="0" step="1">
+        </div>
+        <div class="field">
+          <label for="crit-max">Máximo</label>
+          <input type="number" id="crit-max" name="max" value="5" step="1">
+        </div>
+      </div>
+
+      <div class="field-row-2">
+        <div class="field">
+          <label for="crit-weight">Peso multiplicador <span class="req-mark" aria-hidden="true">*</span></label>
+          <input type="number" id="crit-weight" name="weight" value="1" min="0.5" max="10" step="0.5" required>
+        </div>
+        <div class="preview-box" aria-live="polite">
+          <span class="preview-box__label">Teto na Soma</span>
+          <span class="preview-box__num" id="crit-max-preview">5 pts</span>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn--secondary" data-dialog-close>Cancelar</button>
+        <button type="submit" class="btn btn--primary" id="btn-save-criterion">Salvar Critério</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Excluir Critério com Controle de Impacto -->
+  <dialog id="dialog-delete-criterion" class="app-dialog" aria-labelledby="dialog-del-crit-title">
+    <div class="dialog-header">
+      <h1 id="dialog-del-crit-title">Excluir Critério</h1>
+      <button type="button" class="dialog-close-btn" data-dialog-close aria-label="Fechar janela">&times;</button>
+    </div>
+
+    <form id="form-delete-criterion" class="dialog-form" method="dialog">
+      <p id="del-crit-summary" class="dialog-copy"></p>
+
+      <fieldset class="radio-group-fieldset">
+        <legend>Como tratar as notas já registradas nas tarefas?</legend>
+        <label class="impact-option">
+          <input type="radio" name="deleteMode" value="archive" checked>
+          <span>
+            <strong>Manter histórico (Arquivar)</strong>
+            <small>Remove a coluna da planilha ativa, mas preserva as notas registradas no histórico para consulta ou restauração.</small>
+          </span>
+        </label>
+        <label class="impact-option">
+          <input type="radio" name="deleteMode" value="purge">
+          <span>
+            <strong>Remover coluna das tarefas</strong>
+            <small>Apaga este critério e suas notas em todas as tarefas e recalcula imediatamente a Soma.</small>
+          </span>
+        </label>
+      </fieldset>
+
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn btn--secondary" autofocus>Cancelar</button>
+        <button type="submit" value="confirm" class="btn btn--danger">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Criar / Editar Tarefa -->
+  <dialog id="dialog-task" class="app-dialog app-dialog--wide" aria-labelledby="dialog-task-title" closedby="any">
+    <div class="dialog-header">
+      <h1 id="dialog-task-title">Nova Tarefa</h1>
+      <button type="button" class="dialog-close-btn" data-dialog-close aria-label="Fechar janela">&times;</button>
+    </div>
+
+    <form id="form-task" class="dialog-form" novalidate>
+      <input type="hidden" id="task-id" name="id">
+
+      <div class="field">
+        <label for="task-title">Título da tarefa <span class="req-mark" aria-hidden="true">*</span></label>
+        <input type="text" id="task-title" name="title" autocomplete="off" required maxlength="80" placeholder="Ex.: Entregar capítulo de metodologia do TCC" autofocus>
+      </div>
+
+      <div class="field-row-2">
+        <div class="field">
+          <label for="task-category">Categoria <span class="req-mark" aria-hidden="true">*</span></label>
+          <input type="text" id="task-category" name="category" list="category-suggestions" autocomplete="off" required maxlength="30" placeholder="Ex.: TCC">
+          <datalist id="category-suggestions">
+            <option value="TCC">
+            <option value="Estudos">
+            <option value="Trabalho">
+            <option value="Pessoal">
+            <option value="Saúde">
+          </datalist>
+        </div>
+
+        <div class="field">
+          <label for="task-due">Data limite (Prazo) <span class="req-mark" aria-hidden="true">*</span></label>
+          <input type="date" id="task-due" name="dueDate" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="task-desc">Descrição / observações</label>
+        <textarea id="task-desc" name="description" rows="2" maxlength="240" placeholder="Detalhes rápidos, links ou entregáveis esperados..."></textarea>
+      </div>
+
+      <fieldset class="radio-group-fieldset">
+        <legend>Status (P / A / S)</legend>
+        <div class="radio-row">
+          <label class="radio-card radio-card--p"><input type="radio" name="status" value="P" checked> <span>P · Pendente</span></label>
+          <label class="radio-card radio-card--a"><input type="radio" name="status" value="A"> <span>A · Andamento</span></label>
+          <label class="radio-card radio-card--s"><input type="radio" name="status" value="S"> <span>S · Sucesso</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="scores-fieldset">
+        <legend>Avaliação pelos Critérios Ativos</legend>
+        <div id="task-criteria-inputs" class="task-criteria-inputs"></div>
+        <div class="task-soma-preview" aria-live="polite">
+          <span>Soma calculada em tempo real:</span>
+          <strong id="task-soma-live">0</strong>
+        </div>
+      </fieldset>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn--secondary" data-dialog-close>Cancelar</button>
+        <button type="submit" class="btn btn--primary" id="btn-save-task">Salvar Tarefa</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Confirmar Exclusão de Tarefa -->
+  <dialog id="dialog-delete-task" class="app-dialog" aria-labelledby="dialog-del-task-title">
+    <div class="dialog-header">
+      <h1 id="dialog-del-task-title">Excluir Tarefa</h1>
+      <button type="button" class="dialog-close-btn" data-dialog-close aria-label="Fechar janela">&times;</button>
+    </div>
+    <form method="dialog" class="dialog-form">
+      <p id="del-task-copy" class="dialog-copy"></p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn btn--secondary" autofocus>Cancelar</button>
+        <button type="submit" value="confirm" class="btn btn--danger">Excluir</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Resetar Demo -->
+  <dialog id="dialog-reset" class="app-dialog" aria-labelledby="dialog-reset-title">
+    <div class="dialog-header">
+      <h1 id="dialog-reset-title">Resetar Dados de Demonstração?</h1>
+      <button type="button" class="dialog-close-btn" data-dialog-close aria-label="Fechar janela">&times;</button>
+    </div>
+    <form method="dialog" class="dialog-form">
+      <p class="dialog-copy">Isso restaurará critérios, tarefas de exemplo e marcará o próximo login como <strong>Primeiro Login</strong> para rever o fluxo completo.</p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn btn--secondary" autofocus>Cancelar</button>
+        <button type="submit" value="confirm" class="btn btn--danger">Restaurar Demo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Região de notificações Toast (popover="manual") + Live Region para leitores de tela -->
+  <div id="toast-region" class="toast-region" role="region" aria-label="Notificações"></div>
+  <p class="visually-hidden" id="sr-context">Anúncios de atualização do sistema</p>
+  <div id="sr-announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script defer src="app.js"></script>
+</body>
+</html>
