@@ -1,0 +1,25 @@
+flowchart TD
+    U[user]
+    S[System]
+
+    C1[Criar um Critério]
+    C2[Criar uma Categoria]
+
+    T1[Adicionar Critério]
+    T2[cadastrar tarefa]
+    T3[cadastrar nota]
+
+    D1[visualizar dahsboard]
+    D2[visualizar calendário]
+    D3[exportar tarefas e crtérios]
+
+    subgraph Crtérios/Taredas
+        direction LR
+            %%
+    end
+    subgraph Dashboard
+        direction LR
+            D1
+            D2
+            D3
+    end
