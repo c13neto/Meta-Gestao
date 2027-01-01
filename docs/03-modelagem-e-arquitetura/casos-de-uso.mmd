@@ -13,13 +13,15 @@ flowchart TD
     D2[visualizar calendário]
     D3[exportar tarefas e crtérios]
 
-    subgraph Crtérios/Taredas
-        direction LR
-            %%
+    subgraph Critérios/Tarefas
+        direction TD
+            C1 --> C2 --> T1 --> T2 --> T3
     end
     subgraph Dashboard
         direction LR
-            D1
-            D2
-            D3
+            D1 --- D2 --- D3 
     end
+
+    U --->  Critérios/Tarefas
+    U ---> Dashboard
+    D3 o--o S
