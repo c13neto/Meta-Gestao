@@ -1,27 +1,46 @@
 flowchart TD
-    U[user]
-    S[System]
+    U(["Usuário"])
 
-    C1[Criar um Critério]
-    C2[Criar uma Categoria]
+    subgraph SistemaApp["Sistema"]
+        direction TB
 
-    T1[Adicionar Critério]
-    T2[cadastrar tarefa]
-    T3[cadastrar nota]
+        subgraph CT["Critérios e Tarefas"]
+            direction LR
 
-    D1[visualizar dahsboard]
-    D2[visualizar calendário]
-    D3[exportar tarefas e crtérios]
+            subgraph Org["Organização"]
+                direction TB
+                T5(["Calcular nota"])
+                T6(["Organizar atividades por nota"])
+            end
 
-    subgraph Critérios/Tarefas
-        direction TD
-            C1 --> C2 --> T1 --> T2 --> T3
+            subgraph Cad["Cadastro"]
+                direction TB
+                C1(["Criar um critério"]) --> C2(["Criar uma categoria"])
+                C2 --> T1(["Adicionar critério"])
+                T1 --> T2(["Cadastrar tarefa"])
+                T2 --> T3(["Cadastrar nota"])
+            end
+
+            Org <-->|Extend| Cad
+        end
+
+        subgraph Dash["Dashboard"]
+            direction LR
+
+            D1(["Visualizar dashboard"]) <-->|Include| D2(["Visualizar calendário"])
+
+            subgraph Dados["Dados"]
+                direction TB
+                D3(["Exportar tarefas e critérios"])
+                D4(["Importar tarefas e critérios"])
+            end
+        end
     end
-    subgraph Dashboard
-        direction LR
-            D1 --- D2 --- D3 
-    end
 
-    U --->  Critérios/Tarefas
-    U ---> Dashboard
-    D3 o--o S
+    U --> CT
+    U --> Dash
+
+    classDef actor fill:#eef4ff,stroke:#3b6ecc,stroke-width:2px,color:#12263a
+    classDef module fill:#f8fafc,stroke:#64748b,stroke-width:1.5px,color:#0f172a
+    class U,S actor
+    class C1,C2,T1,T2,T3,T5,T6,D1,D2,D3,D4 module
